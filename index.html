@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#1D4ED8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>NAPEA</title>
+  
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231D4ED8'/><text x='50%' y='68%' font-size='60' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>N</text></svg>">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Pantalla principal */
+    .app-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Barra de navegación inferior permanente */
+    .nav-bar-bottom {
+      height: 70px;
+      background-color: #FFFFFF;
+      border-top: 3px solid #CBD5E1;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0 16px;
+      z-index: 60;
+    }
+
+    .btn-nav-home {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #1D4ED8;
+      color: #FFFFFF;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-nav-config {
+      background-color: #F1F5F9;
+      color: #334155;
+      border: 2.5px solid #CBD5E1;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Vistas deslizables */
+    .view-container {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      display: none;
+    }
+
+    .view-container.active-view {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 1. VISTA INICIO (GOOGLE + FAVORITOS) */
+    .app-brand-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #1D4ED8;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+
+    .google-brand {
+      text-align: center;
+      margin: 8px 0 12px 0;
+    }
+
+    .google-logo-text {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+    }
+    .g-blue { color: #4285F4; }
+    .g-red { color: #EA4335; }
+    .g-yellow { color: #FBBC05; }
+    .g-green { color: #34A853; }
+
+    .search-box-card {
+      background: #FFFFFF;
+      border: 3px solid #0F172A;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+      margin-bottom: 16px;
+    }
+
+    .search-input-senior {
+      width: 100%;
+      height: 56px;
+      font-size: 20px;
+      font-weight: 600;
+      padding: 0 14px;
+      border: 2px solid #94A3B8;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      color: #0F172A;
+    }
+
+    .btn-search-google {
+      width: 100%;
+      height: 56px;
+      background-color: #2563EB;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #1E293B;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .favorites-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-bottom: 16px;
+    }
+
+    .fav-card {
+      background: #FFFFFF;
+      border: 3px solid #64748B;
+      border-radius: 18px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      min-height: 105px;
+      user-select: none;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+    }
+
+    .fav-card:active {
+      background-color: #E2E8F0;
+      transform: scale(0.97);
+    }
+
+    .fav-icon {
+      font-size: 36px;
+      margin-bottom: 4px;
+    }
+
+    .fav-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.2;
+    }
+
+    .fav-bank-card {
+      border-color: #15803D;
+      background-color: #F0FDF4;
+    }
+
+    /* 2. CAPA DE LOGIN UNIFICADA */
+    .senior-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #F8FAFC;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 18px;
+    }
+
+    .senior-overlay.active {
+      display: flex;
+    }
+
+    .senior-header {
+      text-align: center;
+    }
+
+    .senior-logo-icon {
+      font-size: 56px;
+      margin-bottom: 6px;
+    }
+
+    .senior-site-name {
+      font-size: 26px;
+      font-weight: 900;
+      color: #0F172A;
+    }
+
+    .senior-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .senior-label {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1E293B;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .senior-input {
+      width: 100%;
+      height: 60px;
+      font-size: 20px;
+      padding: 0 16px;
+      border: 3px solid #475569;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      color: #0F172A;
+    }
+
+    .password-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-container input {
+      padding-right: 95px;
+    }
+
+    .btn-toggle-pwd {
+      position: absolute;
+      right: 8px;
+      height: 46px;
+      padding: 0 14px;
+      background-color: #E2E8F0;
+      border: 2px solid #64748B;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F172A;
+      cursor: pointer;
+    }
+
+    .btn-senior-submit {
+      width: 100%;
+      height: 64px;
+      background-color: #15803D;
+      color: #FFFFFF;
+      font-size: 22px;
+      font-weight: 900;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.15);
+    }
+
+    .status-badge {
+      display: none;
+      padding: 14px;
+      background-color: #DBEAFE;
+      color: #1E40AF;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* 3. PANTALLA DE CONFIGURACIÓN */
+    .config-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .config-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1E293B;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .config-select, .config-input {
+      width: 100%;
+      height: 52px;
+      font-size: 17px;
+      border: 2.5px solid #64748B;
+      border-radius: 10px;
+      padding: 0 12px;
+      margin-bottom: 14px;
+      background: #FFFFFF;
+    }
+
+    .btn-action-primary {
+      width: 100%;
+      height: 54px;
+      background-color: #1D4ED8;
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .fav-manage-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fav-manage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .fav-manage-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+
+    .btn-delete-fav {
+      background-color: #DC2626;
+      color: #FFFFFF;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 4. CLIMA ACCESIBLE */
+    .weather-today-card {
+      background: #FFFFFF;
+      border: 3px solid #0284C7;
+      border-radius: 20px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+    }
+
+    .weather-location {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0369A1;
+      margin-bottom: 4px;
+    }
+
+    .weather-main-icon {
+      font-size: 64px;
+      margin: 4px 0;
+    }
+
+    .weather-current-temp {
+      font-size: 46px;
+      font-weight: 900;
+      color: #0F172A;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .weather-status-desc {
+      font-size: 20px;
+      font-weight: 800;
+      color: #1E293B;
+      margin-bottom: 14px;
+    }
+
+    .weather-details-row {
+      display: flex;
+      justify-content: space-around;
+      background-color: #F0F9FF;
+      border-radius: 12px;
+      padding: 12px 6px;
+      border: 1.5px solid #BAE6FD;
+    }
+
+    .weather-detail-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .weather-detail-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0369A1;
+    }
+
+    .weather-detail-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0F172A;
+    }
+
+    .forecast-section-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0F172A;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .forecast-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 16px;
+    }
+
+    .forecast-item-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .forecast-day-info {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .forecast-day-name {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0F172A;
+    }
+
+    .forecast-day-status {
+      font-size: 15px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .forecast-temp-val {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0F172A;
+      text-align: right;
+    }
+
+    /* 5. SITIOS OFICIALES DE FONDO */
+    .portal-frame {
+      background: #FFFFFF;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #CBD5E1;
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .portal-header {
+      padding: 16px;
+      color: white;
+      font-weight: 900;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .portal-anses-hdr { background: #005691; }
+    .portal-bank-hdr { background: #007A33; }
+    .portal-pami-hdr { background: #00828A; }
+
+    .portal-body {
+      padding: 18px;
+      flex: 1;
+    }
+
+    .portal-form-box {
+      background: #F8FAFC;
+      border: 1.5px solid #E2E8F0;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+
+    .portal-input {
+      width: 100%;
+      padding: 12px;
+      margin-top: 4px;
+      margin-bottom: 14px;
+      border: 1.5px solid #94A3B8;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    .portal-btn {
+      width: 100%;
+      padding: 14px;
+      background: #0284C7;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    /* Resultados del buscador */
+    .search-result-card {
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .search-result-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #1D4ED8;
+      margin-bottom: 6px;
+      text-decoration: none;
+      display: block;
+    }
+    .search-result-snippet {
+      font-size: 15px;
+      color: #334155;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-viewport">
+    
+    <!-- VISTA 1: INICIO (GOOGLE + FAVORITOS) -->
+    <div class="view-container active-view" id="viewHome">
+      <div class="app-brand-title">NAPEA</div>
+      <div class="google-brand">
+        <div class="google-logo-text">
+          <span class="g-blue">G</span><span class="g-red">o</span><span class="g-yellow">o</span><span class="g-blue">g</span><span class="g-green">l</span><span class="g-red">e</span>
+        </div>
+      </div>
+
+      <div class="search-box-card">
+        <input type="text" id="googleQuery" class="search-input-senior" placeholder="Escriba aquí para buscar..." onkeydown="if(event.key==='Enter') performGoogleSearch()">
+        <button type="button" class="btn-search-google" onclick="performGoogleSearch()">🔍 BUSCAR EN GOOGLE</button>
+      </div>
+
+      <div class="section-title">⭐ Mis Sitios Favoritos</div>
+      <div class="favorites-grid" id="favoritesGrid"></div>
+    </div>
+
+    <!-- VISTA 2: AJUSTES -->
+    <div class="view-container" id="viewConfig">
+      
+      <div class="section-title" style="margin-top:6px;">🏦 Mi Banco Principal</div>
+      <div class="config-card">
+        <label class="config-label">Elija su entidad bancaria:</label>
+        <select class="config-select" id="bankSelector" onchange="onBankSelectionChange()">
+          <option value="Banco Provincia">Banco Provincia (BIP)</option>
+          <option value="Banco de la Nación Argentina">Banco Nación (BNA+)</option>
+          <option value="Banco Galicia">Banco Galicia</option>
+          <option value="Banco Santander">Banco Santander</option>
+          <option value="Banco Macro">Banco Macro</option>
+          <option value="Banco Patagonia">Banco Patagonia</option>
+          <option value="OTRO">Otro banco (personalizado)</option>
+        </select>
+
+        <div id="customBankWrapper" style="display: none;">
+          <label class="config-label">Escriba el nombre del banco:</label>
+          <input type="text" class="config-input" id="customBankInput" placeholder="Ej. Banco Credicoop">
+        </div>
+
+        <button type="button" class="btn-action-primary" onclick="saveBankConfig()">GUARDAR BANCO</button>
+      </div>
+
+      <div class="section-title">➕ Agregar Nuevo Favorito</div>
+      <div class="config

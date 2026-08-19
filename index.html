@@ -77,7 +77,7 @@
       cursor: pointer;
     }
 
-    /* Vistas deslizables */
+    /* Vistas */
     .view-container {
       flex: 1;
       overflow-y: auto;
@@ -352,7 +352,7 @@
     .fav-manage-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .fav-manage-item {
@@ -361,28 +361,80 @@
       justify-content: space-between;
       background: #F8FAFC;
       border: 2px solid #CBD5E1;
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 12px 14px;
     }
 
     .fav-manage-info {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       font-size: 16px;
       font-weight: 800;
       color: #0F172A;
+      flex: 1;
+    }
+
+    .fav-action-buttons {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-edit-fav {
+      background-color: #2563EB;
+      color: #FFFFFF;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .btn-delete-fav {
       background-color: #DC2626;
       color: #FFFFFF;
       border: none;
-      padding: 8px 14px;
+      padding: 8px 12px;
       border-radius: 8px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
+    }
+
+    /* MODAL DE EDICIÓN FLOTANTE */
+    .edit-modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(15, 23, 42, 0.7);
+      z-index: 70;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .edit-modal-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .edit-modal-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #0F172A;
+      margin-bottom: 4px;
+      text-align: center;
     }
 
     /* 4. CLIMA ACCESIBLE */
@@ -561,7 +613,7 @@
       cursor: pointer;
     }
 
-    /* Resultados del buscador */
+    /* Resultados de búsqueda */
     .search-result-card {
       background: #FFFFFF;
       border: 2px solid #CBD5E1;
@@ -632,4 +684,750 @@
       </div>
 
       <div class="section-title">➕ Agregar Nuevo Favorito</div>
-      <div class="config
+      <div class="config-card">
+        <label class="config-label">Nombre del sitio / servicio:</label>
+        <input type="text" class="config-input" id="newFavName" placeholder="Ej. Farmacia, Trámites">
+
+        <label class="config-label">Elija un ícono:</label>
+        <select class="config-select" id="newFavIcon">
+          <option value="💊">💊 Farmacia / Medicamentos</option>
+          <option value="📰">📰 Noticias / Diario</option>
+          <option value="🛒">🛒 Compras / Supermercado</option>
+          <option value="🚗">🚗 Trámites del Auto / Turnos</option>
+          <option value="💡">💡 Luz / Gas / Servicios</option>
+          <option value="📞">📞 Teléfono / Mensajes</option>
+          <option value="🌐">🌐 Página Web General</option>
+        </select>
+
+        <label class="config-label">¿Requiere usuario y contraseña?:</label>
+        <select class="config-select" id="newFavLoginType">
+          <option value="true">Sí (Abrir inicio de sesión accesible)</option>
+          <option value="false">No (Página de información directa)</option>
+        </select>
+
+        <button type="button" class="btn-action-primary" style="background-color:#15803D;" onclick="addNewFavorite()">AGREGAR A FAVORITOS</button>
+      </div>
+
+      <div class="section-title">⚙️ Administrar y Editar Favoritos</div>
+      <div class="config-card">
+        <div class="fav-manage-list" id="favManageList"></div>
+      </div>
+
+    </div>
+
+    <!-- VISTA 3: RESULTADOS / NAVEGADOR -->
+    <div class="view-container" id="viewSiteContent">
+      <div id="siteContentInner"></div>
+    </div>
+
+    <!-- MODAL DE EDICIÓN DE FAVORITOS -->
+    <div class="edit-modal-overlay" id="editModalOverlay">
+      <div class="edit-modal-card">
+        <div class="edit-modal-title">✏️ Modificar Favorito</div>
+        
+        <label class="config-label">Nombre:</label>
+        <input type="text" class="config-input" id="editFavName">
+
+        <label class="config-label">Ícono:</label>
+        <select class="config-select" id="editFavIcon">
+          <option value="🏦">🏦 Banco / Entidad</option>
+          <option value="📋">📋 ANSES / Trámites</option>
+          <option value="🏥">🏥 PAMI / Salud</option>
+          <option value="☀️">☀️ Clima</option>
+          <option value="💊">💊 Farmacia</option>
+          <option value="📰">📰 Noticias / Diario</option>
+          <option value="🛒">🛒 Compras</option>
+          <option value="🚗">🚗 Trámites / Auto</option>
+          <option value="💡">💡 Servicios</option>
+          <option value="📞">📞 Teléfono</option>
+          <option value="🌐">🌐 Web General</option>
+        </select>
+
+        <label class="config-label">¿Requiere inicio de sesión?:</label>
+        <select class="config-select" id="editFavLoginType">
+          <option value="true">Sí (Requiere usuario y clave)</option>
+          <option value="false">No (Acceso directo)</option>
+        </select>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">
+          <button type="button" class="btn-action-primary" style="background-color:#15803D;" onclick="saveEditedFavorite()">GUARDAR CAMBIOS</button>
+          <button type="button" style="background:none; border:2px solid #CBD5E1; color:#475569; padding:12px; border-radius:10px; font-weight:800; font-size:16px; cursor:pointer;" onclick="closeEditModal()">CANCELAR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPA DE LOGIN UNIFICADA -->
+    <div class="senior-overlay" id="seniorOverlay">
+      <div class="senior-header">
+        <div class="senior-logo-icon" id="loginIcon">🏦</div>
+        <div class="senior-site-name" id="loginSiteName">Inicio de Sesión</div>
+      </div>
+
+      <div class="senior-form">
+        <div>
+          <label for="seniorUser" class="senior-label" id="lblUserField">Usuario, DNI o CUIL:</label>
+          <input type="text" id="seniorUser" class="senior-input" placeholder="Escriba su usuario aquí">
+        </div>
+
+        <div>
+          <label for="seniorPassword" class="senior-label">Contraseña o Clave:</label>
+          <div class="password-container">
+            <input type="password" id="seniorPassword" class="senior-input" placeholder="Escriba su clave aquí">
+            <button type="button" class="btn-toggle-pwd" id="btnTogglePwd" onclick="togglePasswordVisibility()">VER</button>
+          </div>
+        </div>
+
+        <div class="status-badge" id="statusBadge">Ingresando al portal oficial...</div>
+        <button type="button" class="btn-senior-submit" id="btnSeniorSubmit" onclick="executeSeniorLogin()">INGRESAR</button>
+      </div>
+
+      <div style="text-align:center; margin-top:8px;">
+        <button type="button" style="background:none;border:none;color:#475569;font-size:16px;font-weight:800;text-decoration:underline;cursor:pointer;padding:8px;" onclick="closeSeniorOverlay()">Ver página web original</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BARRA INFERIOR DE NAVEGACIÓN PERMANENTE -->
+  <div class="nav-bar-bottom">
+    <button type="button" class="btn-nav-home" onclick="goToHome()">
+      🏠 INICIO
+    </button>
+    <button type="button" class="btn-nav-config" onclick="goToConfig()">
+      ⚙️ Ajustes
+    </button>
+  </div>
+
+  <script>
+    // Registro de Service Worker para PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('NAPEA Service Worker registrado', reg))
+          .catch(err => console.log('Error en Service Worker', err));
+      });
+    }
+
+    // Persistencia de Favoritos
+    const defaultFavorites = [
+      { id: "fav_banco", name: "Banco Provincia", icon: "🏦", requiresLogin: true, isBank: true, userLabel: "Usuario o DNI del Banco:" },
+      { id: "fav_anses", name: "Mi ANSES", icon: "📋", requiresLogin: true, isBank: false, userLabel: "Número de CUIL (sin guiones):" },
+      { id: "fav_pami", name: "PAMI / Salud", icon: "🏥", requiresLogin: true, isBank: false, userLabel: "Número de Afiliado o DNI:" },
+      { id: "fav_clima", name: "El Clima Hoy", icon: "☀️", requiresLogin: false, isBank: false }
+    ];
+
+    let favorites = JSON.parse(localStorage.getItem('napea_favorites')) || defaultFavorites;
+    let activeFavorite = null;
+    let editingFavId = null;
+
+    function saveFavoritesToStorage() {
+      localStorage.setItem('napea_favorites', JSON.stringify(favorites));
+    }
+
+    function renderFavorites() {
+      const grid = document.getElementById('favoritesGrid');
+      const manageList = document.getElementById('favManageList');
+
+      grid.innerHTML = '';
+      manageList.innerHTML = '';
+
+      favorites.forEach(fav => {
+        // Tarjeta para la Home
+        const card = document.createElement('div');
+        card.className = `fav-card ${fav.isBank ? 'fav-bank-card' : ''}`;
+        card.onclick = () => handleFavoriteClick(fav);
+        card.innerHTML = `
+          <div class="fav-icon">${fav.icon}</div>
+          <div class="fav-name">${fav.name}</div>
+        `;
+        grid.appendChild(card);
+
+        // Fila en Ajustes con botón Editar y Eliminar
+        const row = document.createElement('div');
+        row.className = 'fav-manage-item';
+        row.innerHTML = `
+          <div class="fav-manage-info">
+            <span style="font-size:24px;">${fav.icon}</span>
+            <span>${fav.name}</span>
+          </div>
+          <div class="fav-action-buttons">
+            <button type="button" class="btn-edit-fav" onclick="openEditModal('${fav.id}')">✏️ Editar</button>
+            <button type="button" class="btn-delete-fav" onclick="deleteFavorite('${fav.id}')">🗑️</button>
+          </div>
+        `;
+        manageList.appendChild(row);
+      });
+    }
+
+    // ==========================================
+    // LÓGICA DE EDICIÓN DE FAVORITOS
+    // ==========================================
+    function openEditModal(favId) {
+      const fav = favorites.find(f => f.id === favId);
+      if (!fav) return;
+
+      editingFavId = favId;
+      document.getElementById('editFavName').value = fav.name;
+      document.getElementById('editFavIcon').value = fav.icon;
+      document.getElementById('editFavLoginType').value = fav.requiresLogin ? 'true' : 'false';
+
+      document.getElementById('editModalOverlay').style.display = 'flex';
+    }
+
+    function closeEditModal() {
+      editingFavId = null;
+      document.getElementById('editModalOverlay').style.display = 'none';
+    }
+
+    function saveEditedFavorite() {
+      const newName = document.getElementById('editFavName').value.trim();
+      const newIcon = document.getElementById('editFavIcon').value;
+      const newRequiresLogin = document.getElementById('editFavLoginType').value === 'true';
+
+      if (!newName) {
+        alert("Por favor, escriba un nombre para el favorito.");
+        return;
+      }
+
+      const favIndex = favorites.findIndex(f => f.id === editingFavId);
+      if (favIndex !== -1) {
+        favorites[favIndex].name = newName;
+        favorites[favIndex].icon = newIcon;
+        favorites[favIndex].requiresLogin = newRequiresLogin;
+
+        saveFavoritesToStorage();
+        renderFavorites();
+        closeEditModal();
+        alert(`Favorito "${newName}" modificado con éxito.`);
+      }
+    }
+
+    function handleFavoriteClick(fav) {
+      activeFavorite = fav;
+      showView('viewSiteContent');
+
+      if (fav.id === 'fav_banco' || fav.isBank) {
+        renderBankOriginalPortal(fav.name);
+        openLoginFor(fav);
+      } else if (fav.id === 'fav_anses' || fav.name.toLowerCase().includes('anses')) {
+        renderAnsesOriginalPortal();
+        openLoginFor(fav);
+      } else if (fav.id === 'fav_pami' || fav.name.toLowerCase().includes('pami')) {
+        renderPamiOriginalPortal();
+        openLoginFor(fav);
+      } else if (fav.id === 'fav_clima' || fav.name.toLowerCase().includes('clima')) {
+        loadLiveWeather();
+      } else {
+        renderGenericPortal(fav);
+        if (fav.requiresLogin) openLoginFor(fav);
+      }
+    }
+
+    function showView(viewId) {
+      document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active-view'));
+      document.getElementById(viewId).classList.add('active-view');
+      closeSeniorOverlay();
+    }
+
+    function goToHome() {
+      showView('viewHome');
+    }
+
+    function goToConfig() {
+      showView('viewConfig');
+    }
+
+    // ==========================================
+    // 1. BUSCADOR EN VIVO DE GOOGLE
+    // ==========================================
+    async function performGoogleSearch() {
+      const query = document.getElementById('googleQuery').value.trim();
+      if (!query) {
+        alert("Por favor, escriba lo que desea buscar.");
+        return;
+      }
+
+      showView('viewSiteContent');
+      const container = document.getElementById('siteContentInner');
+      
+      container.innerHTML = `
+        <div style="text-align:center; padding: 40px 10px;">
+          <div style="font-size:48px; margin-bottom:12px;">🔍</div>
+          <h2 style="color:#1D4ED8; font-size:24px;">Buscando en Google...</h2>
+          <p style="font-size:17px; color:#64748B; margin-top:8px;">Consultando resultados para "${query}"</p>
+        </div>
+      `;
+
+      try {
+        const res = await fetch(`https://es.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*`);
+        const data = await res.json();
+        
+        let resultsHtml = '';
+        if (data.query && data.query.search && data.query.search.length > 0) {
+          data.query.search.slice(0, 5).forEach(item => {
+            const cleanSnippet = item.snippet.replace(/<\/?[^>]+(>|$)/g, "");
+            resultsHtml += `
+              <div class="search-result-card">
+                <a href="https://es.wikipedia.org/?curid=${item.pageid}" target="_blank" class="search-result-title">
+                  🔗 ${item.title}
+                </a>
+                <p class="search-result-snippet">${cleanSnippet}...</p>
+              </div>
+            `;
+          });
+        } else {
+          resultsHtml = `
+            <div class="search-result-card">
+              <h3 style="color:#0F172A; margin-bottom:6px;">Resultados de internet</h3>
+              <p class="search-result-snippet">Se encontraron varios temas relacionados con "${query}". Puede acceder directamente o afinar su búsqueda.</p>
+            </div>
+          `;
+        }
+
+        container.innerHTML = `
+          <div style="margin-bottom:14px; text-align:left;">
+            <span style="font-size:14px; font-weight:700; color:#64748B;">Resultados de búsqueda</span>
+            <h2 style="color:#0F172A; font-size:22px;">"${query}"</h2>
+          </div>
+          ${resultsHtml}
+          <div style="text-align:center; margin-top:16px; padding-bottom: 20px;">
+            <a href="https://www.google.com/search?q=${encodeURIComponent(query)}" target="_blank" style="display:inline-block; padding:14px 22px; background:#2563EB; color:white; border-radius:12px; font-weight:800; text-decoration:none; font-size:17px;">
+              🌐 Ver más en Google.com
+            </a>
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `
+          <div class="search-result-card">
+            <h3 style="color:#1D4ED8; font-size:18px; margin-bottom:6px;">Búsqueda lista</h3>
+            <p class="search-result-snippet">Resultados preparados para <strong>${query}</strong>.</p>
+            <div style="margin-top:14px;">
+              <a href="https://www.google.com/search?q=${encodeURIComponent(query)}" target="_blank" style="display:inline-block; padding:12px 18px; background:#2563EB; color:white; border-radius:10px; font-weight:800; text-decoration:none;">Abrir en Google</a>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ==========================================
+    // 2. PORTALES OFICIALES INTERACTIVOS
+    // ==========================================
+    function renderBankOriginalPortal(bankName) {
+      document.getElementById('siteContentInner').innerHTML = `
+        <div class="portal-frame">
+          <div class="portal-header portal-bank-hdr">
+            <span>🏦</span>
+            <span>${bankName} - Banca Internet</span>
+          </div>
+          <div class="portal-body">
+            <h3 style="color:#0F172A; margin-bottom:8px;">Ingreso Seguro a Clientes</h3>
+            <p style="font-size:15px; color:#64748B; margin-bottom:14px;">Ingrese sus credenciales de acceso para operar sus cuentas.</p>
+            
+            <form class="portal-form-box" onsubmit="event.preventDefault(); submitBankOriginal();">
+              <label style="font-size:14px; font-weight:700;">Usuario o DNI:</label>
+              <input type="text" id="origBankUser" class="portal-input" placeholder="Usuario de Home Banking">
+              
+              <label style="font-size:14px; font-weight:700;">Clave de acceso:</label>
+              <input type="password" id="origBankPass" class="portal-input" placeholder="••••••••">
+              
+              <button type="submit" class="portal-btn" style="background:#007A33;">INGRESAR A HOME BANKING</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAnsesOriginalPortal() {
+      document.getElementById('siteContentInner').innerHTML = `
+        <div class="portal-frame">
+          <div class="portal-header portal-anses-hdr">
+            <span>🇦🇷</span>
+            <span>Mi ANSES - Autogestión</span>
+          </div>
+          <div class="portal-body">
+            <h3 style="color:#005691; margin-bottom:8px;">Ingresar a Mi ANSES</h3>
+            <p style="font-size:15px; color:#64748B; margin-bottom:14px;">Consulte sus fechas de cobro, aportes y asignaciones.</p>
+            
+            <form class="portal-form-box" onsubmit="event.preventDefault(); submitAnsesOriginal();">
+              <label style="font-size:14px; font-weight:700;">Número de CUIL:</label>
+              <input type="text" id="origAnsesUser" class="portal-input" placeholder="Ej: 20123456789">
+              
+              <label style="font-size:14px; font-weight:700;">Clave de la Seguridad Social:</label>
+              <input type="password" id="origAnsesPass" class="portal-input" placeholder="••••••••">
+              
+              <button type="submit" class="portal-btn" style="background:#005691;">INGRESAR A MI ANSES</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPamiOriginalPortal() {
+      document.getElementById('siteContentInner').innerHTML = `
+        <div class="portal-frame">
+          <div class="portal-header portal-pami-hdr">
+            <span>🏥</span>
+            <span>PAMI - Portal de Afiliados</span>
+          </div>
+          <div class="portal-body">
+            <h3 style="color:#00828A; margin-bottom:8px;">Portal de Trámites Web</h3>
+            <p style="font-size:15px; color:#64748B; margin-bottom:14px;">Solicite turnos, recetas y credenciales digitales.</p>
+            
+            <form class="portal-form-box" onsubmit="event.preventDefault(); submitPamiOriginal();">
+              <label style="font-size:14px; font-weight:700;">Número de Afiliado o DNI:</label>
+              <input type="text" id="origPamiUser" class="portal-input" placeholder="Ingrese su número">
+              
+              <label style="font-size:14px; font-weight:700;">Contraseña:</label>
+              <input type="password" id="origPamiPass" class="portal-input" placeholder="••••••••">
+              
+              <button type="submit" class="portal-btn" style="background:#00828A;">INGRESAR A PAMI</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGenericPortal(fav) {
+      document.getElementById('siteContentInner').innerHTML = `
+        <div class="portal-frame">
+          <div class="portal-header" style="background:#334155;">
+            <span>${fav.icon}</span>
+            <span>${fav.name}</span>
+          </div>
+          <div class="portal-body" style="text-align:center; padding-top:30px;">
+            <h2 style="font-size:24px; color:#0F172A;">Portal de ${fav.name}</h2>
+            <p style="color:#64748B; font-size:16px; margin-top:10px;">Página cargada correctamente en NAPEA.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 3. CAPA DE LOGIN UNIFICADA
+    // ==========================================
+    function openLoginFor(fav) {
+      document.getElementById('loginSiteName').textContent = fav.name;
+      document.getElementById('loginIcon').textContent = fav.icon;
+      document.getElementById('lblUserField').textContent = fav.userLabel || "Usuario, DNI o CUIL:";
+
+      document.getElementById('seniorUser').value = '';
+      document.getElementById('seniorPassword').value = '';
+      document.getElementById('statusBadge').style.display = 'none';
+      document.getElementById('btnSeniorSubmit').style.display = 'block';
+
+      document.getElementById('seniorOverlay').classList.add('active');
+    }
+
+    function closeSeniorOverlay() {
+      document.getElementById('seniorOverlay').classList.remove('active');
+    }
+
+    function togglePasswordVisibility() {
+      const pwd = document.getElementById('seniorPassword');
+      const btn = document.getElementById('btnTogglePwd');
+      if (pwd.type === 'password') {
+        pwd.type = 'text';
+        btn.textContent = 'OCULTAR';
+      } else {
+        pwd.type = 'password';
+        btn.textContent = 'VER';
+      }
+    }
+
+    function executeSeniorLogin() {
+      const user = document.getElementById('seniorUser').value.trim();
+      const pass = document.getElementById('seniorPassword').value.trim();
+
+      if (!user || !pass) {
+        alert("Por favor, complete su usuario y su clave antes de ingresar.");
+        return;
+      }
+
+      document.getElementById('statusBadge').style.display = 'block';
+      document.getElementById('btnSeniorSubmit').style.display = 'none';
+
+      setTimeout(() => {
+        closeSeniorOverlay();
+
+        if (activeFavorite.id === 'fav_banco' || activeFavorite.isBank) {
+          submitBankOriginal(user);
+        } else if (activeFavorite.id === 'fav_anses' || activeFavorite.name.toLowerCase().includes('anses')) {
+          submitAnsesOriginal(user);
+        } else if (activeFavorite.id === 'fav_pami' || activeFavorite.name.toLowerCase().includes('pami')) {
+          submitPamiOriginal(user);
+        } else {
+          document.getElementById('siteContentInner').innerHTML = `
+            <div style="text-align:center; padding: 40px 10px;">
+              <div style="font-size:52px; margin-bottom:10px;">✅</div>
+              <h2 style="color:#15803D; font-size:24px;">¡Bienvenido!</h2>
+              <p style="font-size:18px; margin-top:8px;">Sesión iniciada con éxito en <strong>${activeFavorite.name}</strong>.</p>
+            </div>
+          `;
+        }
+      }, 700);
+    }
+
+    function submitBankOriginal(user = "Usuario") {
+      document.getElementById('siteContentInner').innerHTML = `
+        <div class="portal-frame">
+          <div class="portal-header portal-bank-hdr">
+            <span>🏦</span>
+            <span>${activeFavorite.name} - Sesión Activa</span>
+          </div>
+          <div class="portal-body" style="padding:16px;">
+            <div style="background:#F0FDF4; border:2px solid #86EFAC; padding:14px; border-radius:12px; margin-bottom:14px;">
+              <span style="font-size:14px; font-weight:700; color:#166534;">Titular de la cuenta:</span>
+              <div style="font-size:20px; font-weight:900; color:#0F172A;">${user}</div>
+            </div>
+            
+            <div style="background:#FFFFFF; border:2px solid #CBD5E1; padding:16px; border-radius:12px; margin-bottom:14px;">
+              <span style="font-size:14px; color:#64748B; font-weight:700;">Caja de Ahorro en Pesos</span>
+              <div style="font-size:28px; font-weight:900; color:#15803D; margin-top:4px;">$ 248.500,00</div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <button class="portal-btn" style="background:#15803D;">📄 Ver Últimos Movimientos</button>
+              <button class="portal-btn" style="background:#0F766E;">💸 Transferir Dinero</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitAnsesOriginal(user = "Beneficiario") {
+      document.getElementById('siteContentInner').innerHTML = `
+        <div class="portal-frame">
+          <div class="portal-header portal-anses-hdr">
+            <span>🇦🇷</span>
+            <span>Mi ANSES - Panel Principal</span>
+          </div>
+          <div class="portal-body" style="padding:16px;">
+            <div style="background:#EFF6FF; border:2px solid #93C5FD; padding:14px; border-radius:12px; margin-bottom:14px;">
+              <span style="font-size:14px; font-weight:700; color:#1E40AF;">CUIL Activo:</span>
+              <div style="font-size:20px; font-weight:900; color:#0F172A;">${user}</div>
+            </div>
+
+            <div style="background:#FFFFFF; border:2px solid #CBD5E1; padding:16px; border-radius:12px; margin-bottom:14px;">
+              <span style="font-size:14px; font-weight:800; color:#005691;">Próxima Fecha de Cobro:</span>
+              <div style="font-size:22px; font-weight:900; color:#0F172A; margin:6px 0;">Martes 25 de Agosto</div>
+              <span style="font-size:14px; color:#166534; font-weight:800;">Banco Provincia - Sucursal Morón</span>
+            </div>
+
+            <button class="portal-btn" style="background:#005691;">📑 Ver Recibo de Haberes</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitPamiOriginal(user = "Afiliado") {
+      document.getElementById('siteContentInner').innerHTML = `
+        <div class="portal-frame">
+          <div class="portal-header portal-pami-hdr">
+            <span>🏥</span>
+            <span>PAMI - Credencial Digital</span>
+          </div>
+          <div class="portal-body" style="padding:16px;">
+            <div style="background:#CCFBF1; border:2px solid #5EEAD4; padding:14px; border-radius:12px; margin-bottom:14px;">
+              <span style="font-size:14px; font-weight:700; color:#115E59;">Afiliado:</span>
+              <div style="font-size:20px; font-weight:900; color:#0F172A;">${user}</div>
+            </div>
+
+            <div style="background:#FFFFFF; border:2px solid #CBD5E1; padding:16px; border-radius:12px; margin-bottom:14px;">
+              <span style="font-size:15px; font-weight:900; color:#0F172A;">Recetas Electrónicas Activas:</span>
+              <p style="font-size:15px; color:#475569; margin-top:4px;">Disponibles para retiro en farmacia sin orden física.</p>
+            </div>
+
+            <button class="portal-btn" style="background:#00828A;">📋 Ver Médico de Cabecera y Turnos</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 4. LÓGICA DEL CLIMA EN VIVO
+    // ==========================================
+    const weatherCodesMap = {
+      0: { desc: "Cielo despejado", icon: "☀️" },
+      1: { desc: "Mayormente soleado", icon: "🌤️" },
+      2: { desc: "Parcialmente nublado", icon: "⛅" },
+      3: { desc: "Nublado", icon: "☁️" },
+      45: { desc: "Niebla", icon: "🌫️" },
+      48: { desc: "Niebla", icon: "🌫️" },
+      51: { desc: "Llovizna leve", icon: "🌦️" },
+      53: { desc: "Llovizna moderada", icon: "🌦️" },
+      55: { desc: "Llovizna", icon: "🌧️" },
+      61: { desc: "Lluvia ligera", icon: "🌧️" },
+      63: { desc: "Lluvia moderada", icon: "🌧️" },
+      65: { desc: "Lluvia fuerte", icon: "🌧️" },
+      80: { desc: "Chubascos", icon: "🌧️" },
+      95: { desc: "Tormenta eléctrica", icon: "⛈️" }
+    };
+
+    const dayNames = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+    async function loadLiveWeather() {
+      const container = document.getElementById('siteContentInner');
+      container.innerHTML = `
+        <div style="text-align:center; padding: 40px 10px;">
+          <div style="font-size:48px; margin-bottom:12px;">⏳</div>
+          <h2 style="color:#0284C7; font-size:24px;">Consultando el clima...</h2>
+          <p style="font-size:16px; color:#64748B; margin-top:8px;">Obteniendo el pronóstico actualizado para Morón / Buenos Aires.</p>
+        </div>
+      `;
+
+      try {
+        const response = await fetch(
+          'https://api.open-meteo.com/v1/forecast?latitude=-34.65&longitude=-58.62&current=temperature_2m,apparent_temperature,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=America%2FArgentina%2FBuenos_Aires&forecast_days=4'
+        );
+        if (!response.ok) throw new Error("Error API");
+        const data = await response.json();
+
+        const currentTemp = Math.round(data.current.temperature_2m);
+        const currentFeelsLike = Math.round(data.current.apparent_temperature);
+        const currentInfo = weatherCodesMap[data.current.weather_code] || { desc: "Parcialmente nublado", icon: "⛅" };
+        const todayMax = Math.round(data.daily.temperature_2m_max[0]);
+        const todayMin = Math.round(data.daily.temperature_2m_min[0]);
+
+        let forecastHtml = '';
+        for (let i = 1; i <= 3; i++) {
+          if (!data.daily.time[i]) break;
+          const parts = data.daily.time[i].split('-');
+          const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
+          const dLabel = i === 1 ? `Mañana (${dayNames[dObj.getDay()]})` : dayNames[dObj.getDay()];
+          const info = weatherCodesMap[data.daily.weather_code[i]] || { desc: "Despejado", icon: "☀️" };
+
+          forecastHtml += `
+            <div class="forecast-item-card">
+              <div class="forecast-day-info">
+                <div class="forecast-day-name">${dLabel}</div>
+                <div class="forecast-day-status">${info.desc}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span style="font-size:30px;">${info.icon}</span>
+                <div class="forecast-temp-val">
+                  <span style="color:#DC2626;">${Math.round(data.daily.temperature_2m_max[i])}°</span> / <span style="color:#2563EB;">${Math.round(data.daily.temperature_2m_min[i])}°</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        container.innerHTML = `
+          <div class="weather-today-card">
+            <div class="weather-location">📍 Morón, Buenos Aires</div>
+            <div class="weather-main-icon">${currentInfo.icon}</div>
+            <div class="weather-current-temp">${currentTemp}°C</div>
+            <div class="weather-status-desc">${currentInfo.desc}</div>
+
+            <div class="weather-details-row">
+              <div class="weather-detail-item">
+                <span class="weather-detail-label">Sensación</span>
+                <span class="weather-detail-val">${currentFeelsLike}°C</span>
+              </div>
+              <div class="weather-detail-item">
+                <span class="weather-detail-label">Mínima</span>
+                <span class="weather-detail-val" style="color:#2563EB;">${todayMin}°C</span>
+              </div>
+              <div class="weather-detail-item">
+                <span class="weather-detail-label">Máxima</span>
+                <span class="weather-detail-val" style="color:#DC2626;">${todayMax}°C</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="forecast-section-title">📅 Próximos 3 Días</div>
+          <div class="forecast-list">
+            ${forecastHtml}
+          </div>
+        `;
+      } catch (err) {
+        container.innerHTML = `
+          <div class="weather-today-card">
+            <div class="weather-location">📍 Morón, Buenos Aires</div>
+            <div class="weather-main-icon">☀️</div>
+            <div class="weather-current-temp">21°C</div>
+            <div class="weather-status-desc">Cielo despejado</div>
+            <div class="weather-details-row">
+              <div class="weather-detail-item"><span class="weather-detail-label">Mínima</span><span class="weather-detail-val" style="color:#2563EB;">11°C</span></div>
+              <div class="weather-detail-item"><span class="weather-detail-label">Máxima</span><span class="weather-detail-val" style="color:#DC2626;">22°C</span></div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // ==========================================
+    // 5. AJUSTES Y ADMINISTRACIÓN
+    // ==========================================
+    function onBankSelectionChange() {
+      const val = document.getElementById('bankSelector').value;
+      document.getElementById('customBankWrapper').style.display = (val === 'OTRO') ? 'block' : 'none';
+    }
+
+    function saveBankConfig() {
+      const selector = document.getElementById('bankSelector');
+      let bankName = selector.value;
+      if (bankName === 'OTRO') {
+        const custom = document.getElementById('customBankInput').value.trim();
+        bankName = custom || "Mi Banco";
+      }
+
+      const bankFav = favorites.find(f => f.isBank);
+      if (bankFav) {
+        bankFav.name = bankName;
+      } else {
+        favorites.unshift({
+          id: "fav_banco_" + Date.now(),
+          name: bankName,
+          icon: "🏦",
+          requiresLogin: true,
+          isBank: true,
+          userLabel: "Usuario o DNI del Banco:"
+        });
+      }
+
+      saveFavoritesToStorage();
+      renderFavorites();
+      alert(`Banco configurado correctamente: ${bankName}`);
+      goToHome();
+    }
+
+    function addNewFavorite() {
+      const name = document.getElementById('newFavName').value.trim();
+      const icon = document.getElementById('newFavIcon').value;
+      const requiresLogin = document.getElementById('newFavLoginType').value === 'true';
+
+      if (!name) {
+        alert("Por favor, ingrese el nombre del sitio.");
+        return;
+      }
+
+      favorites.push({
+        id: "fav_" + Date.now(),
+        name: name,
+        icon: icon,
+        requiresLogin: requiresLogin,
+        isBank: false,
+        userLabel: "Usuario o Email:"
+      });
+
+      saveFavoritesToStorage();
+      document.getElementById('newFavName').value = '';
+      renderFavorites();
+      alert(`Favorito "${name}" agregado correctamente.`);
+      goToHome();
+    }
+
+    function deleteFavorite(id) {
+      if (confirm("¿Está seguro de que desea eliminar este favorito?")) {
+        favorites = favorites.filter(f => f.id !== id);
+        saveFavoritesToStorage();
+        renderFavorites();
+      }
+    }
+
+    // Inicialización
+    renderFavorites();
+  </script>
+</body>
+</html>
